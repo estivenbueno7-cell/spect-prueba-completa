@@ -1,0 +1,176 @@
+openapi: 3.1.0
+info:
+  title: TaskNotify Tasks API
+  version: 1.0.0
+  description: >-
+    Unauthenticated task API. Email is a list key and is not proof of identity.
+servers:
+  - url: /
+paths:
+  /api/tasks:
+    get:
+      operationId: listTasks
+      summary: List tasks for an entered email
+      parameters:
+        - in: query
+          name: email
+          required: true
+          schema:
+            type: string
+            format: email
+            maxLength: 254
+      responses:
+        "200":
+          description: Tasks associated with the normalized email
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Task"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+    post:
+      operationId: createTask
+      summary: Create a task and request a creation notification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, title]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                description:
+                  type: string
+                  maxLength: 2000
+      responses:
+        "201":
+          $ref: "#/components/responses/TaskMutation"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /api/tasks/{id}/complete:
+    patch:
+      operationId: completeTask
+      summary: Mark a task complete and request one completion notification
+      parameters:
+        - $ref: "#/components/parameters/TaskId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+      responses:
+        "200":
+          $ref: "#/components/responses/TaskMutation"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/tasks/{id}:
+    delete:
+      operationId: deleteTask
+      summary: Delete a task for the entered email
+      parameters:
+        - $ref: "#/components/parameters/TaskId"
+        - in: query
+          name: email
+          required: true
+          schema:
+            type: string
+            format: email
+            maxLength: 254
+      responses:
+        "204":
+          description: Task deleted
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  parameters:
+    TaskId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    Task:
+      type: object
+      required: [id, title, description, completed, createdAt, completedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: [string, "null"]
+          maxLength: 2000
+        completed:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: [string, "null"]
+          format: date-time
+    TaskMutationResult:
+      type: object
+      required: [task, notificationStatus]
+      properties:
+        task:
+          $ref: "#/components/schemas/Task"
+        notificationStatus:
+          type: string
+          enum: [sent, failed, not_sent_duplicate]
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+  responses:
+    TaskMutation:
+      description: Task change committed; notification status is reported separately
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/TaskMutationResult"
+    BadRequest:
+      description: Invalid email, title, or request body
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Task not found for the entered email
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
