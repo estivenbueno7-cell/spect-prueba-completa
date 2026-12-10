@@ -1,0 +1,40 @@
+databases:
+  - name: tasknotify-db
+    plan: free
+    databaseName: tasks
+    user: tasknotify
+
+services:
+  - type: web
+    name: tasknotify-api
+    runtime: docker
+    plan: free
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    envVars:
+      - key: PGHOST
+        fromDatabase:
+          name: tasknotify-db
+          property: host
+      - key: PGPORT
+        fromDatabase:
+          name: tasknotify-db
+          property: port
+      - key: PGDATABASE
+        fromDatabase:
+          name: tasknotify-db
+          property: database
+      - key: PGUSER
+        fromDatabase:
+          name: tasknotify-db
+          property: user
+      - key: PGPASSWORD
+        fromDatabase:
+          name: tasknotify-db
+          property: password
+      - key: WORKER_URL
+        value: https://email-worker.tasknotify-juan2026.workers.dev
+      - key: WORKER_SECRET
+        sync: false
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xmx350mgit push -u origin main

@@ -1,0 +1,573 @@
+/* TaskNotify — identidad de "correo aéreo": franja roja/azul en el sobre
+   y un sello cuando una tarea queda hecha. Todo lo demás se mantiene sobrio. */
+
+:root {
+  --paper: #eef1f6;
+  --sheet: #ffffff;
+  --ink: #13203a;
+  --ink-soft: #55607a;
+  --line: #d5dbe6;
+  --control-line: #7b88a3;
+  --blue: #2457c5;
+  --blue-strong: #1b459f;
+  --blue-tint: #eaf0fc;
+  --red: #d1344a;
+  --red-strong: #b22a3e;
+  --green: #1f7a5c;
+
+  --radius: 10px;
+  --font-display: 'Young Serif', Georgia, 'Times New Roman', serif;
+  --font-body: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--font-body);
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+button {
+  font: inherit;
+}
+
+/* ---------- Estructura de página ---------- */
+
+.page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 4rem;
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  letter-spacing: -0.005em;
+}
+
+.sheet {
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.sheet--pad {
+  padding: 1.25rem;
+}
+
+.sheet__body {
+  padding: 1.5rem;
+}
+
+/* Franja de correo aéreo: marca el sobre de la lista. */
+.sheet__edge {
+  height: 8px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--red) 0 12px,
+    #fff 12px 18px,
+    var(--blue) 18px 30px,
+    #fff 30px 36px
+  );
+}
+
+/* ---------- Tipografía ---------- */
+
+.display {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.display--sm {
+  margin: 0;
+  font-size: clamp(1.5rem, 4.5vw, 1.875rem);
+}
+
+.h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.lede {
+  max-width: 34rem;
+  margin: 0 0 1.5rem;
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+}
+
+.fineprint {
+  max-width: 34rem;
+  margin: 1.25rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.address {
+  margin: 0.25rem 0 0;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.address strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- Formularios ---------- */
+
+label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.optional {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.field {
+  margin-top: 1rem;
+}
+
+.field-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.85rem;
+  border: 1.5px solid var(--control-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+textarea.input {
+  resize: vertical;
+  min-height: 4.25rem;
+}
+
+.input::placeholder {
+  color: #7a8499;
+}
+
+.input:focus-visible {
+  border-color: var(--blue);
+  outline-offset: 1px;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--red);
+}
+
+.field-error {
+  margin: 0.4rem 0 0;
+  color: var(--red-strong);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.form-actions {
+  margin-top: 1.25rem;
+}
+
+/* ---------- Botones ---------- */
+
+.btn {
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.btn--sm {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.9375rem;
+}
+
+.btn--primary {
+  background: var(--blue);
+  color: #fff;
+}
+.btn--primary:hover:not(:disabled) {
+  background: var(--blue-strong);
+}
+
+.btn--outline {
+  border-color: var(--blue);
+  background: #fff;
+  color: var(--blue);
+}
+.btn--outline:hover:not(:disabled) {
+  background: var(--blue-tint);
+}
+
+.btn--neutral {
+  border-color: var(--control-line);
+  background: #fff;
+  color: var(--ink);
+}
+.btn--neutral:hover:not(:disabled) {
+  background: #f1f3f8;
+}
+
+.btn--danger {
+  background: var(--red);
+  color: #fff;
+}
+.btn--danger:hover:not(:disabled) {
+  background: var(--red-strong);
+}
+
+.btn:disabled,
+.icon-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.icon-btn:hover:not(:disabled) {
+  background: #f1f3f8;
+  color: var(--red-strong);
+}
+
+/* ---------- Cabecera de la lista (sobre) ---------- */
+
+.mailbox {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mailbox__who {
+  min-width: 0;
+}
+
+.progress-wrap {
+  padding: 0 1.5rem 1.25rem;
+}
+
+.progress {
+  height: 6px;
+  border-radius: 999px;
+  background: #e3e8f1;
+  overflow: hidden;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  transition: width 0.3s ease;
+}
+
+.progress__text {
+  margin: 0.5rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+/* ---------- Avisos ---------- */
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid;
+  border-radius: var(--radius);
+}
+
+.notice p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.notice--success {
+  border-color: #a9d8c7;
+  background: #eaf6f1;
+  color: #14513c;
+}
+
+.notice--error {
+  border-color: #f0b8c1;
+  background: #fdeff1;
+  color: #7a1d2c;
+}
+
+.notice__close {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Lista de tareas ---------- */
+
+.list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.chip {
+  padding: 0.3rem 0.75rem;
+  border: 1.5px solid var(--control-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.chip:hover {
+  background: #f1f3f8;
+}
+.chip[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.chip__count {
+  margin-left: 0.2rem;
+  opacity: 0.75;
+}
+
+.tasks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.task__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.task__desc {
+  margin: 0.25rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.task--done .task__title {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.task__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.task__confirm {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #f0b8c1;
+  border-radius: 8px;
+  background: #fdeff1;
+  color: #7a1d2c;
+  font-weight: 500;
+}
+.task__confirm span {
+  margin-right: auto;
+}
+
+.list-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+.list-state p {
+  margin: 0;
+}
+
+/* Marcadores de carga (sin animación: no distraen ni exigen movimiento) */
+.task--skeleton {
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+}
+.bar {
+  display: block;
+  height: 0.75rem;
+  border-radius: 6px;
+  background: #e3e8f1;
+}
+.bar--long {
+  width: 60%;
+}
+.bar--short {
+  width: 35%;
+}
+
+/* ---------- Sello de "hecha" ---------- */
+
+.stamp {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-right: 0.25rem;
+  border: 2px solid var(--green);
+  border-radius: 50%;
+  color: var(--green);
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  transform: rotate(-9deg);
+}
+.stamp::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.65;
+}
+
+/* Solo el sello recién puesto se anima: responde a la acción de la persona. */
+.stamp--fresh {
+  animation: stamp-press 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+@keyframes stamp-press {
+  from {
+    opacity: 0;
+    transform: rotate(-2deg) scale(1.7);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-9deg) scale(1);
+  }
+}
+
+/* ---------- Adaptación a pantallas pequeñas ---------- */
+
+@media (max-width: 36rem) {
+  .page {
+    padding: 1rem 0.875rem 3rem;
+  }
+  .sheet__body {
+    padding: 1.25rem;
+  }
+  .field-row {
+    flex-direction: column;
+  }
+  .mailbox {
+    flex-direction: column;
+  }
+  .progress-wrap {
+    padding: 0 1.25rem 1.25rem;
+  }
+  .task {
+    grid-template-columns: 1fr;
+  }
+  .task__actions {
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp--fresh {
+    animation: none;
+  }
+  .progress span,
+  .btn {
+    transition: none;
+  }
+}
