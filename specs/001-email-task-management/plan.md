@@ -46,7 +46,7 @@ Deployments use Railway CLI, Vercel CLI, and Wrangler.
 small set of CRUD and notification flows. No production-scale throughput
 target is defined.
 
-## Constitution Check
+## Constitution Check (Before and After Design)
 
 | Principle | Gate | Evidence |
 |---|---|---|
@@ -57,6 +57,12 @@ target is defined.
 | CLI-Based Deployment | PASS | Railway, Vercel, and Wrangler CLIs are the deployment paths. |
 
 No constitution violations or exceptions are required.
+
+The check was repeated after producing `research.md`, `data-model.md`,
+`contracts/`, and `quickstart.md`. It remains PASS: the design preserves the
+approved stack, keeps secrets server-side in environment configuration, uses
+focused tests, and introduces no unnecessary deployment or authentication
+subsystems.
 
 ## Project Structure
 
